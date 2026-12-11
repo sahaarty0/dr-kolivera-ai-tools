@@ -16,8 +16,10 @@
 |---|---|
 | الاستضافة | Frontend على GitHub Pages + الداتا والمعالجة تفضل في Google (Apps Script كـ API) |
 | معنى "مشروع" | **شركة/عميل** + فولدر Drive للـ CVs + شيت مرشحين |
-| إزالة مشروع | **مقترح:** أرشفة (Active = FALSE) مش حذف — *لسه محتاج تأكيد* |
-| الدخول | **مقترح:** Google Sign-In + email allowlist في الـ backend — *لسه محتاج تأكيد مين المستخدمين* |
+| إزالة مشروع | **معتمد:** أرشفة (Active = FALSE) + استرجاع. مفيش حذف ملفات. |
+| الدخول | **معتمد:** Google Sign-In + allowlist في الشيت. Admin (صاحب المشروع) يضيف/يأرشف، الـ recruiters مشاهدة. |
+| الـ Scoring | **معتمد:** غير موجود حالياً في أي سكريبت؛ يتبني كمرحلة منفصلة بعد البوابة. |
+| السكريبتات | Engine (bound للشيت) + Web App (standalone). تفاصيل في `docs/PHASE1_CURRENT_STATE.md`. |
 
 ## 3. هيكل الشيت الحالي (tabs)
 `00_SETTINGS` (Companies, Recruiters, Request Status, Priority, Manpower Status, Health Flag) ·
@@ -42,9 +44,9 @@
 - الـ API URL يتقرا من config مش hardcoded في الريبو، أو يدخله المستخدم.
 
 ## 5. المطلوب من صاحب المشروع قبل التنفيذ
-1. كود Apps Script الحالي كامل (كل `.gs` و`.html`) — خصوصاً CV reading والـ scoring.
-2. تأكيد: أرشفة ولا حذف نهائي.
-3. مين اللي هيدخل البوابة.
+- [x] الكود اتستلم (Engine + Web App) — **مش مرفوع هنا** لأنه فيه IDs.
+- [x] القرارات اتاخدت (الجدول فوق).
+- [ ] قائمة إيميلات الـ recruiters (وقت التنفيذ، تتحط في الشيت مش في الريبو).
 
 ## 6. Acceptance Criteria
 - [ ] إضافة مشروع من البوابة → فولدر + شيت + تسجيل، وأول sync يشتغل عليه بدون أي تعديل كود.
@@ -60,7 +62,7 @@
 - بعد كل مرحلة: ابعت اسم الـ branch للـ session المراجِعة، وهي تراجع الـ diff ضد الـ Acceptance Criteria.
 
 ## 8. المراحل المقترحة
-1. استلام الكود الحالي + توثيق الـ pipeline الحالي.
+1. ✅ استلام الكود الحالي + توثيق الـ pipeline الحالي.
 2. Backend: `08_PROJECTS` + API + تعميم الـ trigger.
 3. Frontend: الـ sidebar + Projects + إضافة/أرشفة.
 4. Auth + اختبار end-to-end + مقارنة نتائج الـ scoring.
