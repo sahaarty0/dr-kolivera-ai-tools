@@ -1,0 +1,87 @@
+/* الصفحة على GitHub Pages: نفس ستايل الـ File، بس من غير الـ iframe بتاع العارض */
+html, body {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    overflow-x: clip !important;
+    overscroll-behavior: auto !important;
+    background: var(--ds-page);
+}
+
+/* Cairo (SIL Open Font License) — عربي فقط، واللاتيني بيفضل Melange / GT America */
+@font-face {
+    font-family: "Cairo";
+    src: url("cairo-arabic.woff2") format("woff2");
+    font-weight: 200 1000;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+    font-family: "Cairo";
+    src: url("cairo-latin.woff2") format("woff2");
+    font-weight: 200 1000;
+    font-display: swap;
+}
+
+.ledger-shell {
+    box-sizing: border-box;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+    background: var(--ds-page);
+}
+@media (min-width: 768px) {
+    .ledger-shell { padding: 36px 36px 64px; }
+}
+
+.file-card {
+    padding: 0;
+    max-width: none;
+    background: transparent;
+    font-family: "KMR Melange Grotesk", "GT America", "Cairo", -apple-system, "Segoe UI", Tahoma, sans-serif;
+}
+.file-title, .file-group-heading { font-family: "Cairo", "Aime", Georgia, serif; font-weight: 600; }
+
+.wm-num { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+.wm-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wm-stat { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border: 1px solid var(--ds-hairline); border-radius: 12px; background: var(--ds-white); }
+.wm-stat-label { color: var(--ds-ink-2); font-size: 13px; line-height: 18px; }
+.wm-stat-value { font-size: 19px; font-weight: 600; line-height: 24px; }
+.wm-stat.is-late { border-color: color-mix(in srgb, var(--ds-red) 28%, transparent); background: var(--ds-danger-wash); }
+.wm-stat.is-late .wm-stat-value { color: var(--ds-red); }
+
+.wm-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.wm-form .file-control { gap: 8px; }
+.wm-form .wm-span { grid-column: 1 / -1; }
+.wm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.wm-error { color: var(--ds-red); font-size: 14px; line-height: 20px; }
+.wm-empty { margin: 0; color: var(--ds-ink-2); }
+.wm-empty-state { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+
+.wm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.wm-item { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--ds-hairline); border-radius: 12px; background: var(--ds-white); }
+.wm-item-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; }
+.wm-item-title { margin: 0; font-weight: 600; line-height: 22px; }
+.wm-item-amount { font-weight: 600; }
+.wm-item-meta { margin: 0; color: var(--ds-ink-2); font-size: 13px; line-height: 20px; }
+.wm-item-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.wm-item-remaining { color: var(--ds-ink-2); font-size: 13px; }
+.wm-item-actions { display: flex; gap: 8px; margin-inline-start: auto; }
+.wm-badge { padding: 3px 10px; border: 1px solid var(--ds-hairline); border-radius: 999px; color: var(--ds-ink-2); font-size: 12px; line-height: 18px; white-space: nowrap; }
+.wm-badge.is-late { border-color: color-mix(in srgb, var(--ds-red) 28%, transparent); background: var(--ds-danger-wash); color: var(--ds-red); }
+.wm-badge.is-paid { border-color: color-mix(in srgb, var(--ds-teal) 32%, transparent); background: var(--ds-success-wash); color: var(--ds-teal); }
+.wm-badge.is-pay { background: var(--ds-hover); color: var(--ds-ink); }
+
+[hidden] { display: none !important; }
+
+@media (min-width: 768px) {
+    .wm-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .wm-stat-value { font-size: 21px; }
+    .wm-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+}
+
+@media (max-width: 420px) {
+    .wm-stat-value { font-size: 17px; }
+    .wm-item-actions { margin-inline-start: 0; }
+}

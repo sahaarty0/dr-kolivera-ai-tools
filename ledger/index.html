@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>وارد ومصروف</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ledger-shell">
+<main dir="rtl" lang="ar" class="file-card" data-width="fluid">
+
+    <header class="file-header">
+        <h1 class="file-title">وارد ومصروف</h1>
+        <p class="file-fact is-known" id="fact">ليّا 0 ج.م</p>
+        <p class="file-intro">سجّل كل بند بيجيلك أو عليك، والصفحة بتحسب اللي ليّا واللي عليّا والمتأخر لوحدها. الأرقام بالجنيه المصري.</p>
+    </header>
+
+    <section class="file-group">
+        <hgroup class="file-group-head">
+            <p class="file-group-label">الأرقام</p>
+            <h2 class="file-group-heading">الملخص</h2>
+        </hgroup>
+        <div class="wm-summary" id="summary"></div>
+        <p class="file-caption" id="summary-caption"></p>
+        <aside class="file-callout file-bar" data-tone="note" id="statement-note" hidden>
+            <span class="file-strong">بنود كشف شركة التدريب</span>
+            <span>الحساب القديم (شهر 10 وشهر 11) والفترة من 1 لـ 25 ديسمبر، ودفعة 35,000 مسجّلة كدفعة على الحساب القديم. الكشف مش بيحدد تاريخ كل بند، فتاريخ الحركة والاستحقاق هو نهاية كل فترة. الجهة محطوطة «وينرز» على كل بنود الكشف؛ غيّرها من تعديل لو تابعة لجهة تانية.</span>
+        </aside>
+    </section>
+
+    <section class="file-group">
+        <hgroup class="file-group-head">
+            <p class="file-group-label">جديد</p>
+            <h2 class="file-group-heading">أضف بند</h2>
+        </hgroup>
+        <form class="wm-form" id="form" autocomplete="off" novalidate>
+            <div class="wm-span">
+                <div class="file-control">
+                    <label class="file-control-label" for="f-desc">البيان</label>
+                    <input id="f-desc" class="file-field" type="text" placeholder="مثال: 3 محاضرات (3 × 2,000)">
+                </div>
+            </div>
+            <div class="file-control">
+                <label class="file-control-label" for="f-party">الطرف</label>
+                <input id="f-party" class="file-field" type="text" placeholder="شركة أو شخص">
+            </div>
+            <div class="file-control">
+                <label class="file-control-label" for="f-amount">المبلغ</label>
+                <input id="f-amount" class="file-field" type="text" inputmode="decimal" placeholder="0">
+            </div>
+            <div class="file-control" role="group" aria-labelledby="l-kind">
+                <span id="l-kind" class="file-control-label">النوع</span>
+                <div class="file-choice-row" data-group="kind">
+                    <button type="button" class="file-button is-compact" data-variant="secondary" data-value="in" aria-pressed="true">ليّا</button>
+                    <button type="button" class="file-button is-compact" data-variant="secondary" data-value="out" aria-pressed="false">عليّا</button>
+                </div>
+            </div>
+            <div class="file-control" role="group" aria-labelledby="l-rowtype">
+                <span id="l-rowtype" class="file-control-label">السطر ده</span>
+                <div class="file-choice-row" data-group="rowType">
+                    <button type="button" class="file-button is-compact" data-variant="secondary" data-value="item" aria-pressed="true">بند</button>
+                    <button type="button" class="file-button is-compact" data-variant="secondary" data-value="pay" aria-pressed="false">دفعة على الحساب</button>
+                </div>
+            </div>
+            <div class="wm-span">
+                <div class="file-control" role="group" aria-labelledby="l-cat">
+                    <span id="l-cat" class="file-control-label">التصنيف</span>
+                    <div class="file-choice-row" data-group="cat"></div>
+                </div>
+            </div>
+            <div class="wm-span">
+                <div class="file-control" role="group" aria-labelledby="l-entity">
+                    <span id="l-entity" class="file-control-label">الجهة / الحساب</span>
+                    <div class="file-choice-row" data-group="entity">
+                        <button type="button" class="file-button is-compact" data-variant="secondary" data-value="شخصي" aria-pressed="false">شخصي</button>
+                        <button type="button" class="file-button is-compact" data-variant="secondary" data-value="وينرز" aria-pressed="false">وينرز</button>
+                        <button type="button" class="file-button is-compact" data-variant="secondary" data-value="البيت" aria-pressed="false">البيت</button>
+                    </div>
+                </div>
+            </div>
+            <div class="wm-span">
+                <div class="file-control">
+                    <label class="file-control-label" for="f-entity">أو اكتب اسم عميل أو جهة</label>
+                    <input id="f-entity" class="file-field" type="text" placeholder="مثال: شركة التدريب">
+                </div>
+            </div>
+            <div class="file-control">
+                <label class="file-control-label" for="f-date">التاريخ (اختياري)</label>
+                <input id="f-date" class="file-field" type="date">
+            </div>
+            <div class="file-control" id="due-wrap">
+                <label class="file-control-label" for="f-due">تاريخ الاستحقاق (اختياري)</label>
+                <input id="f-due" class="file-field" type="date">
+            </div>
+            <div class="file-control" id="paid-wrap">
+                <label class="file-control-label" for="f-paid">المدفوع من المبلغ (لو اتدفع جزء)</label>
+                <input id="f-paid" class="file-field" type="text" inputmode="decimal" placeholder="0">
+            </div>
+            <div class="wm-span wm-actions">
+                <button type="submit" class="file-button" data-variant="primary" id="submit-btn">أضف البند</button>
+                <button type="button" class="file-button" data-variant="secondary" id="cancel-btn" hidden>إلغاء التعديل</button>
+                <span class="wm-error" id="error" role="alert"></span>
+            </div>
+        </form>
+    </section>
+
+    <section class="file-group">
+        <hgroup class="file-group-head">
+            <p class="file-group-label">السجل</p>
+            <h2 class="file-group-heading" id="list-heading">البنود (0)</h2>
+        </hgroup>
+        <div class="file-control" role="group" aria-labelledby="l-filter">
+            <span id="l-filter" class="file-control-label">الفلتر</span>
+            <div class="file-choice-row" data-group="filter">
+                <button type="button" class="file-button is-compact" data-variant="secondary" data-value="all" aria-pressed="true">الكل</button>
+                <button type="button" class="file-button is-compact" data-variant="secondary" data-value="in" aria-pressed="false">ليّا</button>
+                <button type="button" class="file-button is-compact" data-variant="secondary" data-value="out" aria-pressed="false">عليّا</button>
+                <button type="button" class="file-button is-compact" data-variant="secondary" data-value="late" aria-pressed="false">المتأخر</button>
+            </div>
+        </div>
+        <div id="list-wrap"></div>
+        <p class="file-caption" id="storage"></p>
+    </section>
+
+    <section class="file-group">
+        <hgroup class="file-group-head">
+            <p class="file-group-label">تجميع</p>
+            <h2 class="file-group-heading">التقرير</h2>
+        </hgroup>
+        <div class="file-control" role="group" aria-labelledby="l-report">
+            <span id="l-report" class="file-control-label">التجميع بـ</span>
+            <div class="file-choice-row" data-group="reportBy">
+                <button type="button" class="file-button is-compact" data-variant="secondary" data-value="cat" aria-pressed="true">التصنيف</button>
+                <button type="button" class="file-button is-compact" data-variant="secondary" data-value="entity" aria-pressed="false">الجهة</button>
+            </div>
+        </div>
+        <ul class="wm-list" id="report"></ul>
+        <p class="file-caption">التقرير بيجمع البنود بس، من غير الدفعات. الرقم الكبير إجمالي البنود، والصغير المتبقي بعد الدفعات.</p>
+    </section>
+
+    <section class="file-group">
+        <hgroup class="file-group-head">
+            <p class="file-group-label">نسخة احتياطية</p>
+            <h2 class="file-group-heading">خد نسخة عندك</h2>
+        </hgroup>
+        <div class="wm-actions">
+            <button type="button" class="file-button" data-variant="primary" id="export-btn">نزّل نسخة (JSON)</button>
+            <button type="button" class="file-button" data-variant="secondary" id="import-btn">رجّع نسخة من ملف</button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+        <p class="file-caption" id="backup-note">البنود بتتحفظ في المتصفح ده على الجهاز. نزّل نسخة لو هتفتح من جهاز تاني أو هتمسح بيانات المتصفح.</p>
+    </section>
+
+    <p class="file-closing">البنود بتتحفظ في المتصفح على الجهاز اللي فاتح الصفحة. أرقام كشف شركة التدريب مراجعة 27 ديسمبر 2026.</p>
+</main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
