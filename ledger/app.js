@@ -146,6 +146,7 @@
     el.backupNote = el['backup-note'];
     el.importConfirm = el['import-confirm'];
     el.importStatus = el['import-status'];
+    el.intro = document.getElementById('intro');
     el.dueWrap = el['due-wrap'];
     el.paidWrap = el['paid-wrap'];
 
@@ -227,6 +228,7 @@
                 '<span class="wm-entity-sub">' + esc(sub) + '</span></a>';
         }).join('');
 
+        el.intro.textContent = 'اختار الجهة تشوف اللي ليّا واللي عليّا فيها. الأرقام بالجنيه المصري.';
         el.homeView.hidden = false;
         el.entityView.hidden = true;
     }
@@ -286,6 +288,7 @@
         el.reportBtn.setAttribute('aria-pressed', state.reportOpen ? 'true' : 'false');
 
         el.form.hidden = !state.formOpen;
+        el.intro.textContent = 'بنود الجهة دي وملخصها. اضغط «إضافة بند» تسجّل جديد.';
         el.homeView.hidden = true;
         el.entityView.hidden = false;
     }
