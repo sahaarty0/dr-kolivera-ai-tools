@@ -5,20 +5,6 @@
     var PARTY = 'شركة التدريب';
     var CATS = ['محاضرات', 'راتب', 'إعلانات', 'شهادات', 'زووم', 'برنامج', 'أخرى'];
 
-    var DEFAULT_ROWS = [
-        { id: 'd1', desc: 'تحويل حساب قديم + إعلانات حتى 1 ديسمبر', party: PARTY, kind: 'in', entity: 'وينرز', amount: 13826, paid: 0, date: '2026-11-30', due: '2026-11-30', cat: 'أخرى' },
-        { id: 'd2', desc: 'حساب زووم شهرين (1,225 × 2)', party: PARTY, kind: 'in', entity: 'وينرز', amount: 2450, paid: 0, date: '2026-11-30', due: '2026-11-30', cat: 'زووم' },
-        { id: 'd3', desc: '8 محاضرات جديدة (8 × 2,000)', party: PARTY, kind: 'in', entity: 'وينرز', amount: 16000, paid: 0, date: '2026-11-30', due: '2026-11-30', cat: 'محاضرات' },
-        { id: 'd4', desc: '2 محاضرة قديمة (2 × 1,500)', party: PARTY, kind: 'in', entity: 'وينرز', amount: 3000, paid: 0, date: '2026-11-30', due: '2026-11-30', cat: 'محاضرات' },
-        { id: 'd5', desc: 'راتب شهر 10 وشهر 11 (7,500 × 2)', party: PARTY, kind: 'in', entity: 'وينرز', amount: 15000, paid: 0, date: '2026-11-30', due: '2026-11-30', cat: 'راتب' },
-        { id: 'd6', desc: 'مدفوع من الحساب القديم (30,000 + 5,000)', party: PARTY, kind: 'in', pay: true, entity: '', amount: 35000, paid: 0, date: '', due: '', cat: 'أخرى' },
-        { id: 'd7', desc: 'إعلانات + ضريبة', party: PARTY, kind: 'in', entity: 'وينرز', amount: 6750, paid: 0, date: '2026-12-25', due: '2026-12-25', cat: 'إعلانات' },
-        { id: 'd8', desc: '3 محاضرات (3 × 2,000)', party: PARTY, kind: 'in', entity: 'وينرز', amount: 6000, paid: 0, date: '2026-12-25', due: '2026-12-25', cat: 'محاضرات' },
-        { id: 'd9', desc: 'الشهادات', party: PARTY, kind: 'in', entity: 'وينرز', amount: 3600, paid: 0, date: '2026-12-25', due: '2026-12-25', cat: 'شهادات' },
-        { id: 'd10', desc: 'راتب شهر 12', party: PARTY, kind: 'in', entity: 'وينرز', amount: 10000, paid: 0, date: '2026-12-25', due: '2026-12-25', cat: 'راتب' },
-        { id: 'd11', desc: 'زووم', party: PARTY, kind: 'in', entity: 'وينرز', amount: 1225, paid: 0, date: '2026-12-25', due: '2026-12-25', cat: 'زووم' }
-    ];
-
     var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     var nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
@@ -142,7 +128,6 @@
         fact: document.getElementById('fact'),
         summary: document.getElementById('summary'),
         summaryCaption: document.getElementById('summary-caption'),
-        statementNote: document.getElementById('statement-note'),
         listHeading: document.getElementById('list-heading'),
         listWrap: document.getElementById('list-wrap'),
         storage: document.getElementById('storage'),
@@ -220,12 +205,8 @@
 
         if (rows.length === 0 && state.rows.length === 0) {
             el.listWrap.innerHTML = '<div class="wm-empty-state">' +
-                '<p class="wm-empty">لسه مفيش بنود. أضف بند من الفورم فوق، أو ابدأ بكشف شركة التدريب.</p>' +
-                '<button type="button" class="file-button" data-variant="primary" id="load-statement">حمّل بيانات كشف شركة التدريب</button>' +
-                '<p class="file-caption">كشف شركة التدريب: الحساب القديم (شهر 10 وشهر 11) والفترة من 1 لـ 25 ديسمبر، والدفعة اللي اتدفعت منه.</p>' +
+                '<p class="wm-empty">لسه مفيش بنود. أضف بند من الفورم فوق، أو رجّع نسخة من ملف من قسم «خد نسخة عندك» تحت.</p>' +
                 '</div>';
-            var button = document.getElementById('load-statement');
-            if (button) button.addEventListener('click', loadStatement);
             return;
         }
 
@@ -269,7 +250,6 @@
         var today = todayISO();
         var result = compute(state.rows, today);
         renderSummary(result.totals, state.rows.length);
-        el.statementNote.hidden = !state.rows.some(function (row) { return row.id.indexOf('d') === 0; });
         renderList(today, result.info);
         renderReport(result.info);
         el.storage.textContent = storageOk
@@ -315,16 +295,6 @@
         el.error.textContent = '';
         syncChips();
         syncFormVisibility();
-    }
-
-    function loadStatement() {
-        var existing = {};
-        state.rows.forEach(function (row) { existing[row.id] = true; });
-        var added = DEFAULT_ROWS.filter(function (row) { return !existing[row.id]; });
-        if (!added.length) return;
-        state.rows = state.rows.concat(added.map(function (row) { return Object.assign({}, row); }));
-        save();
-        render();
     }
 
     function submitForm(event) {
