@@ -147,6 +147,11 @@
             <button type="button" class="file-button" data-variant="secondary" id="import-btn">رجّع نسخة من ملف</button>
             <input type="file" id="import-file" accept="application/json,.json" hidden>
         </div>
+        <div class="wm-actions" id="import-confirm" hidden>
+            <button type="button" class="file-button" data-variant="primary" id="import-yes">أكمل الاسترجاع</button>
+            <button type="button" class="file-button" data-variant="secondary" id="import-no">إلغاء</button>
+            <span class="wm-error" id="import-status" role="status"></span>
+        </div>
         <p class="file-caption" id="backup-note">البنود بتتحفظ في المتصفح ده على الجهاز. نزّل نسخة لو هتفتح من جهاز تاني أو هتمسح بيانات المتصفح.</p>
     </section>
 

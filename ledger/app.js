@@ -89,6 +89,7 @@
         reportBy: 'cat',
         editingId: null,
         confirmId: null,
+        pendingImport: null,
         draft: { kind: 'in', rowType: 'item', cat: 'أخرى', entity: '' }
     };
 
@@ -145,7 +146,9 @@
         submit: document.getElementById('submit-btn'),
         cancel: document.getElementById('cancel-btn'),
         error: document.getElementById('error'),
-        backupNote: document.getElementById('backup-note')
+        backupNote: document.getElementById('backup-note'),
+        importConfirm: document.getElementById('import-confirm'),
+        importStatus: document.getElementById('import-status')
     };
 
     function lastParty() {
@@ -419,23 +422,43 @@
                 if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
                 var clean = rows.filter(function (row) { return row && typeof row.id === 'string' && typeof row.desc === 'string' && Number.isFinite(Number(row.amount)); });
                 if (!clean.length) throw new Error('empty');
-                if (!window.confirm('هيستبدل البنود الحالية بـ ' + clean.length + ' بند من الملف. نكمل؟')) return;
-                state.rows = clean.map(function (row) {
+                state.pendingImport = clean.map(function (row) {
                     return {
                         id: String(row.id), desc: String(row.desc), party: String(row.party || ''), kind: row.kind === 'out' ? 'out' : 'in',
                         pay: Boolean(row.pay), entity: String(row.entity || ''), amount: Number(row.amount) || 0,
                         paid: Number(row.paid) || 0, date: String(row.date || ''), due: String(row.due || ''), cat: String(row.cat || 'أخرى')
                     };
                 });
-                save();
-                render();
-                el.backupNote.textContent = 'اترجعت ' + state.rows.length + ' بند من الملف.';
+                el.importStatus.textContent = 'الملف فيه ' + state.pendingImport.length + ' بند، وهيستبدل البنود الحالية (' + state.rows.length + ').';
+                el.importConfirm.hidden = false;
+                el.backupNote.textContent = 'راجع العدد وبعدين اضغط «أكمل الاسترجاع».';
             } catch (error) {
-                el.backupNote.textContent = 'الملف مش مقروء. اختار ملف النسخة اللي نزّلته من الصفحة.';
+                el.importStatus.textContent = 'الملف مش مقروء. اختار ملف النسخة اللي نزّلته من الصفحة.';
+                el.importConfirm.hidden = false;
             }
             event.target.value = '';
         };
         reader.readAsText(file);
+    });
+
+    document.getElementById('import-yes').addEventListener('click', function () {
+        if (!state.pendingImport) return;
+        state.rows = state.pendingImport;
+        state.pendingImport = null;
+        state.editingId = null;
+        state.confirmId = null;
+        save();
+        el.importConfirm.hidden = true;
+        el.importStatus.textContent = '';
+        el.backupNote.textContent = 'اترجعت ' + state.rows.length + ' بند من الملف.';
+        render();
+    });
+
+    document.getElementById('import-no').addEventListener('click', function () {
+        state.pendingImport = null;
+        el.importConfirm.hidden = true;
+        el.importStatus.textContent = '';
+        el.backupNote.textContent = 'الاسترجاع اتلغى، والبنود زي ما هي.';
     });
 
     var catGroup = document.querySelector('.file-choice-row[data-group="cat"]');
