@@ -85,3 +85,31 @@ html, body {
     .wm-stat-value { font-size: 17px; }
     .wm-item-actions { margin-inline-start: 0; }
 }
+
+/* الرئيسية: كروت الجهات */
+.wm-entities { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.wm-entity { display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 16px; border: 1px solid var(--ds-hairline); border-radius: 16px; background: var(--ds-white); color: var(--ds-ink); text-decoration: none; }
+.wm-entity:hover { background: var(--ds-hover); }
+.wm-entity-name { font-size: 16px; font-weight: 600; }
+.wm-entity-net { font-size: 22px; font-weight: 600; line-height: 28px; text-align: right; }
+.wm-entity-net.is-out { color: var(--ds-red); }
+.wm-entity-sub { color: var(--ds-ink-2); font-size: 13px; line-height: 18px; }
+
+.wm-add-entity { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+.wm-add-entity .file-field { flex: 1 1 180px; max-width: 320px; }
+
+.wm-backup { display: flex; flex-direction: column; gap: 8px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--ds-hairline); }
+
+/* شاشة الجهة */
+#entity-view { display: flex; flex-direction: column; gap: 20px; }
+.wm-back { align-self: flex-start; color: var(--ds-ink-2); font-size: 14px; text-decoration: none; }
+.wm-back:hover { color: var(--ds-ink); }
+.wm-entity-title { margin: 0; font-family: "Cairo", "Aime", Georgia, serif; font-size: 26px; font-weight: 600; line-height: 1.2; }
+.wm-report { display: flex; flex-direction: column; gap: 12px; }
+
+@media (min-width: 560px) {
+    .wm-entities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+    .wm-entities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
