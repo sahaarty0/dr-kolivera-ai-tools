@@ -3,6 +3,7 @@
 
     var ROWS_KEY = 'wared-masrouf.v1';
     var ENT_KEY = 'wared-masrouf.entities.v1';
+    var SEED_KEY = 'wared-masrouf.seed.v1';
     var BASE = ['وينرز', 'شخصي', 'البيت'];
     var NO_ENTITY = 'بدون جهة';
     var CATS = ['محاضرات', 'راتب', 'إعلانات', 'شهادات', 'زووم', 'برنامج', 'أخرى'];
@@ -84,7 +85,7 @@
         entities: [],
         filter: 'all',
         formOpen: false,
-        reportOpen: false,
+        panel: null,
         editingId: null,
         confirmId: null,
         pendingImport: null,
@@ -125,8 +126,9 @@
 
     var el = {};
     ['fact', 'entities', 'new-entity', 'add-entity', 'export-btn', 'import-btn', 'import-file', 'import-confirm', 'import-yes', 'import-no', 'import-status', 'backup-note',
-        'home-view', 'entity-view', 'entity-title', 'entity-summary', 'entity-caption', 'add-btn', 'report-btn', 'form', 'f-desc', 'f-party', 'f-amount', 'f-date', 'f-due', 'f-paid',
-        'due-wrap', 'paid-wrap', 'submit-btn', 'cancel-btn', 'error', 'entity-list', 'entity-report', 'report-list'
+        'home-view', 'entity-view', 'entity-title', 'entity-summary', 'entity-caption', 'entity-net', 'form', 'f-desc', 'f-party', 'f-amount', 'f-date', 'f-due', 'f-paid',
+        'due-wrap', 'paid-wrap', 'submit-btn', 'cancel-btn', 'error', 'entity-list', 'entity-report', 'report-list', 'report-head', 'f-entity', 'f-repeat',
+        'panel-summary', 'panel-report', 'panel-filter', 'panel-list', 'add-in', 'add-out'
     ].forEach(function (id) {
         el[id] = document.getElementById(id);
     });
@@ -139,8 +141,9 @@
     el.entityList = el['entity-list'];
     el.entityReport = el['entity-report'];
     el.reportList = el['report-list'];
-    el.reportBtn = el['report-btn'];
-    el.addBtn = el['add-btn'];
+    el.reportHead = el['report-head'];
+    el.entityNet = el['entity-net'];
+    el.panels = { summary: el['panel-summary'], report: el['panel-report'], filter: el['panel-filter'], list: el['panel-list'] };
     el.submitBtn = el['submit-btn'];
     el.cancelBtn = el['cancel-btn'];
     el.backupNote = el['backup-note'];
@@ -190,7 +193,8 @@
     }
 
     function itemHtml(row, info, confirming) {
-        var meta = [row.party, row.cat,
+        var repeatLabel = { week: 'متكرر كل أسبوع', month: 'متكرر كل شهر', year: 'متكرر كل سنة' }[row.repeat] || '';
+        var meta = [row.party, row.cat, repeatLabel,
             row.date ? 'الحركة ' + fmtDate(row.date) : '',
             row.due ? 'الاستحقاق ' + fmtDate(row.due) : ''].filter(Boolean).join(' · ');
         var actions = confirming
@@ -242,12 +246,14 @@
 
         el.fact.textContent = netLabel + ' ' + amount(Math.abs(totals.net)) + ' ج.م';
         el.entityTitle.textContent = name;
+        el.entityNet.textContent = netLabel + ' ' + money(Math.abs(totals.net));
+        el.entityNet.className = 'wm-headline-net' + (totals.net >= 0 ? '' : ' is-out');
         el.entitySummary.innerHTML = statHtml('إجمالي ليا', money(totals.inDue)) +
             statHtml('إجمالي عليّا', money(totals.outDue)) +
             statHtml('الصافي ' + netLabel, money(Math.abs(totals.net))) +
             statHtml('المتأخر', money(totals.late), totals.late > 0 ? 'is-late' : '');
         el.entityCaption.textContent = rows.length + ' ' + countLabel(rows.length, 'بند', 'بنود') + ' · المتأخر ' +
-            totals.overdueCount + ' ' + countLabel(totals.overdueCount, 'بند', 'بنود') + '. الدفعات بتتخصم من أقدم بند أولًا.';
+            totals.overdueCount + ' ' + countLabel(totals.overdueCount, 'بند', 'بنود') + ' · الدفعات بتتخصم من أقدم بند أولًا.';
 
         var visible = rows.filter(function (row) {
             if (state.filter === 'late') return !row.pay && result.info[row.id] && result.info[row.id].left > 0 && Boolean(row.due) && row.due < today;
@@ -284,11 +290,24 @@
                     ' · المتبقي <bdi class="wm-num">' + esc(money(group[1].left)) + '</bdi></p></li>';
             }).join('')
             : '<li class="wm-empty" style="list-style:none">مفيش بنود تتجمّع.</li>';
-        el.entityReport.hidden = !state.reportOpen;
-        el.reportBtn.setAttribute('aria-pressed', state.reportOpen ? 'true' : 'false');
+        var sumIn = 0, sumOut = 0;
+        rows.forEach(function (row) { if (row.pay) return; if (row.kind === 'in') sumIn += row.amount; else sumOut += row.amount; });
+        var paidIn = sumIn - totals.inDue;
+        var paidOut = sumOut - totals.outDue;
+        el.reportHead.innerHTML = '<p class="wm-report-total">إجمالي المستحقات <bdi class="wm-num">' + esc(money(sumIn)) + '</bdi></p>' +
+            '<p class="wm-report-sub">اتحصّل <bdi class="wm-num">' + esc(money(paidIn)) + '</bdi> · المتبقي <bdi class="wm-num">' + esc(money(totals.inDue)) + '</bdi>' +
+            (sumOut ? ' · عليّا <bdi class="wm-num">' + esc(money(totals.outDue)) + '</bdi>' : '') + '</p>' +
+            (totals.late > 0 ? '<p class="wm-report-sub is-late">متأخر <bdi class="wm-num">' + esc(money(totals.late)) + '</bdi></p>' : '');
+        Object.keys(el.panels).forEach(function (key) {
+            el.panels[key].hidden = state.panel !== key;
+        });
+        document.querySelectorAll('.wm-tab').forEach(function (button) {
+            button.setAttribute('aria-pressed', button.getAttribute('data-panel') === state.panel ? 'true' : 'false');
+        });
 
         el.form.hidden = !state.formOpen;
-        el.intro.textContent = 'بنود الجهة دي وملخصها. اضغط «إضافة بند» تسجّل جديد.';
+        if (state.formOpen) { fillEntitySelect(el['f-entity'].value || name); syncFormVisibility(); }
+        el.intro.textContent = 'سجّل وارد أو مصروف، والباقي في التابات تحت.';
         el.homeView.hidden = true;
         el.entityView.hidden = false;
     }
@@ -319,12 +338,21 @@
         var isPay = state.draft.rowType === 'pay';
         el.dueWrap.hidden = isPay;
         el.paidWrap.hidden = isPay;
-        el.submitBtn.textContent = state.editingId ? 'حفظ التعديل' : 'أضف البند';
+        el.submitBtn.textContent = state.editingId ? 'حفظ التعديل' : (state.draft.kind === 'in' ? 'أضف الوارد' : 'أضف المصروف');
     }
 
     function lastParty(name) {
         var rows = rowsOf(name);
         return rows.length ? rows[rows.length - 1].party : '';
+    }
+
+    function fillEntitySelect(current) {
+        var names = entityNames();
+        if (current && names.indexOf(current) < 0) names.push(current);
+        el['f-entity'].innerHTML = names.map(function (item) {
+            return '<option value="' + esc(item) + '">' + esc(item) + '</option>';
+        }).join('');
+        if (current) el['f-entity'].value = current;
     }
 
     function resetForm(name) {
@@ -337,15 +365,20 @@
         el['f-date'].value = '';
         el['f-due'].value = '';
         el['f-paid'].value = '';
+        el['f-repeat'].value = '';
         el.error.textContent = '';
+        fillEntitySelect(name);
         syncChips();
         syncFormVisibility();
     }
 
-    function openForm() {
+    function openForm(kind) {
         var name = currentEntity();
         resetForm(name);
+        if (kind) state.draft.kind = kind;
         state.formOpen = true;
+        syncChips();
+        syncFormVisibility();
         render();
         el['f-desc'].focus();
     }
@@ -373,7 +406,8 @@
             party: el['f-party'].value.trim() || lastParty(name) || '',
             kind: state.draft.kind,
             pay: state.draft.rowType === 'pay',
-            entity: name === NO_ENTITY ? '' : name,
+            entity: (el['f-entity'].value || name) === NO_ENTITY ? '' : (el['f-entity'].value || name),
+            repeat: el['f-repeat'].value || '',
             amount: value,
             paid: paid,
             date: el['f-date'].value,
@@ -389,6 +423,7 @@
         save();
         state.formOpen = false;
         state.editingId = null;
+        state.panel = 'list';
         resetForm(name);
         render();
     }
@@ -399,6 +434,7 @@
         state.editingId = id;
         state.confirmId = null;
         state.formOpen = true;
+        state.panel = 'list';
         state.draft = { kind: row.kind, rowType: row.pay ? 'pay' : 'item', cat: row.cat };
         el['f-desc'].value = row.desc;
         el['f-party'].value = row.party || '';
@@ -406,6 +442,8 @@
         el['f-date'].value = row.date || '';
         el['f-due'].value = row.due || '';
         el['f-paid'].value = row.paid ? String(row.paid) : '';
+        fillEntitySelect(entityOf(row));
+        el['f-repeat'].value = row.repeat || '';
         el.error.textContent = '';
         render();
         el.form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -447,14 +485,16 @@
     el.form.addEventListener('submit', submitForm);
     el.cancelBtn = el['cancel-btn'];
     el['cancel-btn'].addEventListener('click', closeForm);
-    el['add-btn'].addEventListener('click', function () {
-        if (state.formOpen) closeForm();
-        else openForm();
+    document.querySelectorAll('.wm-tab').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var key = button.getAttribute('data-panel');
+            state.panel = state.panel === key ? null : key;
+            render();
+        });
     });
-    el['report-btn'].addEventListener('click', function () {
-        state.reportOpen = !state.reportOpen;
-        render();
-    });
+
+    el['add-in'].addEventListener('click', function () { openForm('in'); });
+    el['add-out'].addEventListener('click', function () { openForm('out'); });
 
     el['add-entity'].addEventListener('click', function () {
         var name = el['new-entity'].value.trim();
@@ -550,7 +590,7 @@
         state.formOpen = false;
         state.editingId = null;
         state.filter = 'all';
-        state.reportOpen = false;
+        state.panel = null;
         state.confirmId = null;
         render();
     });
@@ -559,6 +599,28 @@
     state.rows = Array.isArray(storedRows) ? storedRows.filter(function (row) { return row && typeof row.id === 'string' && typeof row.desc === 'string'; }) : [];
     var storedEntities = readJson(ENT_KEY, []);
     state.entities = Array.isArray(storedEntities) ? storedEntities.filter(function (name) { return typeof name === 'string'; }) : [];
+
+    var seed = window.WM_SEED;
+    var seedDone = storageOk ? localStorage.getItem(SEED_KEY) : null;
+    if (seed && seedDone !== 'v1') {
+        var haveId = {}, haveSig = {};
+        state.rows.forEach(function (row) { haveId[row.id] = 1; haveSig[(row.desc || '') + '|' + row.amount] = 1; });
+        (seed.rows || []).forEach(function (row) {
+            var sig = (row.desc || '') + '|' + row.amount;
+            if (haveId[row.id] || haveSig[sig]) return;
+            state.rows.push(row);
+            haveId[row.id] = 1;
+            haveSig[sig] = 1;
+        });
+        (seed.entities || []).forEach(function (name) { if (state.entities.indexOf(name) < 0) state.entities.push(name); });
+        if (storageOk) { try { localStorage.setItem(SEED_KEY, 'v1'); } catch (error) { /* ignore */ } }
+        save();
+    }
+
+    if (currentEntity()) {
+        try { history.replaceState(null, '', location.pathname + location.search); }
+        catch (error) { location.hash = ''; }
+    }
 
     render();
 })();

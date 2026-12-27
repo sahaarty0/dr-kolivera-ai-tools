@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>وارد ومصروف</title>
 <link rel="stylesheet" href="kit.css">
-<link rel="stylesheet" href="style.css?v=1798377507">
+<link rel="stylesheet" href="style.css?v=1798410229">
 </head>
 <body>
 <div class="ledger-shell">
@@ -43,15 +43,31 @@
     <section class="wm-app" id="entity-view" hidden>
         <a class="wm-back" href="#/" id="back-link">كل الجهات</a>
         <h2 class="wm-entity-title" id="entity-title"></h2>
-        <div class="wm-summary" id="entity-summary"></div>
-        <p class="file-caption" id="entity-caption"></p>
 
-        <div class="wm-actions">
-            <button type="button" class="file-button" data-variant="primary" id="add-btn">إضافة بند</button>
-            <button type="button" class="file-button" data-variant="secondary" id="report-btn">التقرير</button>
+        <div class="wm-headline">
+            <p class="wm-headline-net" id="entity-net"></p>
+            <p class="wm-headline-sub" id="entity-caption"></p>
+        </div>
+
+        <div class="wm-add-row">
+            <button type="button" class="file-button wm-add-main" data-variant="primary" id="add-in">+ إضافة وارد</button>
+            <button type="button" class="file-button wm-add-out" id="add-out">+ إضافة مصروف</button>
         </div>
 
         <form class="wm-form" id="form" autocomplete="off" novalidate hidden>
+            <div class="file-control">
+                <label class="file-control-label" for="f-entity">الجهة</label>
+                <select id="f-entity" class="file-field"></select>
+            </div>
+            <div class="file-control">
+                <label class="file-control-label" for="f-repeat">متكرر</label>
+                <select id="f-repeat" class="file-field">
+                    <option value="">مش متكرر</option>
+                    <option value="week">كل أسبوع</option>
+                    <option value="month">كل شهر</option>
+                    <option value="year">كل سنة</option>
+                </select>
+            </div>
             <div class="wm-span">
                 <div class="file-control">
                     <label class="file-control-label" for="f-desc">البيان</label>
@@ -95,7 +111,7 @@
                 <input id="f-due" class="file-field" type="date">
             </div>
             <div class="file-control" id="paid-wrap">
-                <label class="file-control-label" for="f-paid">المدفوع من المبلغ (لو اتدفع جزء)</label>
+                <label class="file-control-label" for="f-paid">دفعات جزئية (المدفوع لحد دلوقتي)</label>
                 <input id="f-paid" class="file-field" type="text" inputmode="decimal" placeholder="0">
             </div>
             <div class="wm-span wm-actions">
@@ -105,26 +121,45 @@
             </div>
         </form>
 
-        <div class="file-control" role="group" aria-labelledby="l-filter">
-            <span id="l-filter" class="file-control-label">الفلتر</span>
-            <div class="file-choice-row" data-group="filter">
-                <button type="button" class="file-button is-compact" data-variant="secondary" data-value="all" aria-pressed="true">الكل</button>
-                <button type="button" class="file-button is-compact" data-variant="secondary" data-value="in" aria-pressed="false">ليّا</button>
-                <button type="button" class="file-button is-compact" data-variant="secondary" data-value="out" aria-pressed="false">عليّا</button>
-                <button type="button" class="file-button is-compact" data-variant="secondary" data-value="late" aria-pressed="false">المتأخر</button>
+        <div class="wm-tabs" role="tablist">
+            <button type="button" class="file-button is-compact wm-tab" data-panel="summary" id="tab-summary" aria-pressed="false">الملخص</button>
+            <button type="button" class="file-button is-compact wm-tab" data-panel="report" id="tab-report" aria-pressed="false">التقرير</button>
+            <button type="button" class="file-button is-compact wm-tab" data-panel="filter" id="tab-filter" aria-pressed="false">الفلتر</button>
+            <button type="button" class="file-button is-compact wm-tab" data-panel="list" id="tab-list" aria-pressed="false">البنود</button>
+        </div>
+
+        <div class="wm-panel" id="panel-summary" hidden>
+            <div class="wm-summary" id="entity-summary"></div>
+        </div>
+
+        <div class="wm-panel" id="panel-report" hidden>
+            <div class="wm-report" id="entity-report">
+                <div class="wm-report-head" id="report-head"></div>
+                <p class="file-group-label">التقرير مجمّع بالتصنيف</p>
+                <ul class="wm-list" id="report-list"></ul>
             </div>
         </div>
 
-        <div id="entity-list"></div>
+        <div class="wm-panel" id="panel-filter" hidden>
+            <div class="file-control" role="group" aria-labelledby="l-filter">
+                <span id="l-filter" class="file-control-label">الفلتر</span>
+                <div class="file-choice-row" data-group="filter">
+                    <button type="button" class="file-button is-compact" data-variant="secondary" data-value="all" aria-pressed="true">الكل</button>
+                    <button type="button" class="file-button is-compact" data-variant="secondary" data-value="in" aria-pressed="false">ليّا</button>
+                    <button type="button" class="file-button is-compact" data-variant="secondary" data-value="out" aria-pressed="false">عليّا</button>
+                    <button type="button" class="file-button is-compact" data-variant="secondary" data-value="late" aria-pressed="false">المتأخر</button>
+                </div>
+            </div>
+        </div>
 
-        <div class="wm-report" id="entity-report" hidden>
-            <p class="file-group-label">التقرير مجمّع بالتصنيف</p>
-            <ul class="wm-list" id="report-list"></ul>
+        <div class="wm-panel" id="panel-list" hidden>
+            <div id="entity-list"></div>
         </div>
     </section>
 
 </main>
 </div>
-<script src="app.js?v=1798377507"></script>
+<script src="seed.js?v=1798410229"></script>
+<script src="app.js?v=1798410229"></script>
 </body>
 </html>
